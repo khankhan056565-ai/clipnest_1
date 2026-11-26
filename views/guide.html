@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="wrap prose art"><h1>{{ g.title }}</h1><p class="meta">Updated {{ g.date }}</p><p class="lede">{{ g.desc }}</p>
+{% for h, t in g.sections %}<h2>{{ h }}</h2><p>{{ t }}</p>{% endfor %}
+<div class="cta slim"><h2>Try it now</h2><a class="btn mint" href="/">{{ ic('download') }} Open the downloader</a></div>
+</article>
+{% endblock %}

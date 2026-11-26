@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{ pageTitle }}</title>
+<meta name="description" content="{{ pageDesc }}">
+<meta name="robots" content="{{ robots }}">
+<meta name="author" content="{{ site }}">
+<meta name="application-name" content="{{ site }}">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="{{ canonical }}">
+<link rel="alternate" hreflang="en" href="{{ canonical }}">
+<link rel="alternate" hreflang="x-default" href="{{ canonical }}">
+<meta property="og:type" content="{{ 'article' if g else 'website' }}">
+<meta property="og:site_name" content="{{ site }}">
+<meta property="og:title" content="{{ pageTitle }}">
+<meta property="og:description" content="{{ pageDesc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="{{ ogImage }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ site }} – free online video downloader">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ pageTitle }}">
+<meta name="twitter:description" content="{{ pageDesc }}">
+<meta name="twitter:image" content="{{ ogImage }}">
+<meta name="theme-color" content="#0b3d3e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071516" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/img/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/static/css/style.css" as="style">
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script src="/static/js/theme.js"></script>
+<script type="application/ld+json">{{ ld | tojson }}</script>
+{% block head %}{% endblock %}
+</head>
+<body id="top">
+{% include "_sprite.html" %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap navin">
+  <a class="logo" href="/" aria-label="{{ site }} home"><span class="mark">{{ ic('download') }}</span>{{ site }}</a>
+  <nav id="links" aria-label="Main">
+    <a href="/#features">Features</a><a href="/#platforms">Sites</a><a href="/#how">How it works</a><a href="/guides">Guides</a><a href="/#faq">FAQ</a><a href="/contact">Contact</a>
+  </nav>
+  <button class="ib" id="theme" aria-label="Switch light or dark theme">{{ ic('moon') }}</button>
+  <button class="ib burger" id="burger" aria-label="Open menu" aria-controls="links" aria-expanded="false">{{ ic('menu') }}</button>
+</div></header>
+<main id="main">
+{% if crumb and canonical %}
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{% if g %}<a href="/guides">Guides</a><span>/</span>{% endif %}<b aria-current="page">{{ crumb }}</b></nav>
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer><div class="wrap fgrid">
+  <div><a class="logo" href="/"><span class="mark">{{ ic('download') }}</span>{{ site }}</a><p>Save only what you have the right to keep. Files are deleted after 30 minutes.</p></div>
+  <nav aria-label="Downloaders"><b>Downloaders</b>{% for p in platforms %}<a href="/{{ p.slug }}">{{ p.name }}</a>{% endfor %}</nav>
+  <nav aria-label="Guides"><b>Guides</b>{% for x in guides %}<a href="/guides/{{ x.slug }}">{{ x.title.split(':')[0] }}</a>{% endfor %}<a href="/guides">All guides</a></nav>
+  <nav aria-label="Company"><b>Company</b><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a></nav>
+  </div><p class="wrap copy">© {{ year }} {{ site }}. Not affiliated with any video platform.</p></footer>
+<div id="toasts" aria-live="polite"></div>
+<script src="/static/js/main.js" defer></script>
+</body>
+</html>

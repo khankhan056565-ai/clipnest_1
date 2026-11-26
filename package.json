@@ -1,0 +1,15 @@
+{
+  "name": "clipnest",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ClipNest – video downloader (Node.js only)",
+  "main": "server.js",
+  "scripts": {
+    "setup": "node setup.js",
+    "start": "node server.js",
+    "check": "node server.js --check"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "compression": "^1.7.4", "express": "^4.19.2", "nunjucks": "^3.2.4" },
+  "optionalDependencies": { "ffmpeg-static": "^5.2.0" }
+}

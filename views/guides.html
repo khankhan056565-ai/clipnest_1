@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap prose"><h1>Guides &amp; tips</h1><p>Short, practical guides to formats, quality and downloading responsibly.</p>
+<div class="fgrid3 gl">{% for x in guides %}<article><span class="tile">{{ ic('list') }}</span><h3><a href="/guides/{{ x.slug }}">{{ x.title }}</a></h3><p>{{ x.desc }}</p></article>{% endfor %}</div></section>
+{% endblock %}

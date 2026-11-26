@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block head %}<script type="application/ld+json">{{ faq_ld|tojson }}</script>{% endblock %}
+{% block content %}
+<section class="hero"><div class="wrap">
+  <p class="eyebrow rise">{{ ic('bolt') }} Free &bull; No sign-up &bull; No watermark</p>
+  <h1 class="rise">{{ h1 }}</h1>
+  <p class="lead rise">{{ lead }}</p>
+  <form id="form" class="rise" novalidate>
+    <div class="bar" id="barbox">
+      <span class="barfill" id="fill"></span>
+      {{ ic('link') }}
+      <input id="url" type="url" inputmode="url" placeholder="Paste a video link here" aria-label="Video link" autocomplete="off">
+      <button type="button" class="ghost" id="paste">{{ ic('paste') }}<span>Paste</span></button>
+      <button type="submit" class="go" id="go">{{ ic('download') }}<span>Download</span></button>
+    </div>
+    <div class="chips" role="group" aria-label="Format">
+      <button type="button" class="chip" data-m="both" aria-pressed="true">{{ ic('film') }} Video + audio</button>
+      <button type="button" class="chip" data-m="video" aria-pressed="false">{{ ic('video') }} Video only</button>
+      <button type="button" class="chip" data-m="audio" aria-pressed="false">{{ ic('music') }} MP3 audio</button>
+      <select id="quality" class="sel" aria-label="Quality"></select>
+    </div>
+    <div class="opts">
+      <label class="tog"><input type="checkbox" id="auto"><span class="sw" aria-hidden="true"></span>Start download automatically after paste</label>
+      <span class="det" id="det" hidden></span>
+    </div>
+  </form>
+  <div class="res" id="res" hidden>
+    <img id="thumb" alt="Video thumbnail" width="160" height="90">
+    <div class="rbody">
+      <b id="ptitle"></b><span id="pmeta"></span>
+      <p id="msg" role="status"></p>
+      <div class="rbtns">
+        <a class="btn mint" id="dl" hidden>{{ ic('check') }} Save file</a>
+        <button type="button" class="btn line" id="cancel" hidden>{{ ic('x') }} Cancel</button>
+        <a class="btn line" id="thumbdl" target="_blank" rel="noopener noreferrer" hidden>{{ ic('image') }} Thumbnail</a>
+        <button type="button" class="btn line" id="copytitle">{{ ic('copy') }} Copy title</button>
+        <button type="button" class="btn line" id="share">{{ ic('share') }} Share</button>
+      </div>
+    </div>
+  </div>
+  <p class="notice">{{ ic('alert') }}<span>Only download videos you own, that are licensed for reuse, or that you have permission to save.</span></p>
+</div></section>
+
+<section class="wrap" id="recent" hidden>
+  <div class="rh"><h2>Recent on this device</h2><button class="btn line sm" id="clear">{{ ic('trash') }} Clear</button></div>
+  <ul class="hist" id="hist"></ul>
+</section>
+
+<section class="wrap trust">
+  <div>{{ ic('shield') }}<b>No account</b><span>Start immediately.</span></div>
+  <div>{{ ic('clock') }}<b>30-minute cleanup</b><span>Files auto-delete.</span></div>
+  <div>{{ ic('eye') }}<b>No tracking</b><span>No ads or trackers.</span></div>
+  <div>{{ ic('phone') }}<b>Any device</b><span>Phone, tablet, desktop.</span></div>
+</section>
+
+<section class="wrap sec" id="platforms">
+  <h2>Works with your favourite sites</h2>
+  <div class="pgrid">{% for p in platforms %}<a class="pcard" href="/{{ p.slug }}"><span class="tile">{{ ic('video') }}</span><b>{{ p.name }}</b><span>{{ p.short }}</span></a>{% endfor %}</div>
+</section>
+
+<section class="wrap sec" id="features">
+  <h2>Everything you need, nothing you don't</h2>
+  <div class="fgrid3">
+    <article><span class="tile">{{ ic('bolt') }}</span><h3>Live progress</h3><p>Watch the download fill the link bar, with speed and time remaining.</p></article>
+    <article><span class="tile">{{ ic('sliders') }}</span><h3>Up to 4K quality</h3><p>Pick best, 4K, 1440p, 1080p, 720p, 480p or 360p. For audio choose MP3 at 128, 192 or 320 kbps, or M4A.</p></article>
+    <article><span class="tile">{{ ic('eye') }}</span><h3>Preview first</h3><p>Thumbnail, title, channel, length and views appear before you download.</p></article>
+    <article><span class="tile">{{ ic('paste') }}</span><h3>One-tap paste &amp; auto-start</h3><p>Paste, drop a link on the page, or turn on auto-start to download the moment you paste.</p></article>
+    <article><span class="tile">{{ ic('globe') }}</span><h3>Site detection</h3><p>The tool recognises YouTube, TikTok, Instagram, X, Reddit and more, and suggests the best format.</p></article>
+    <article><span class="tile">{{ ic('image') }}</span><h3>Thumbnail &amp; title tools</h3><p>Save the cover image or copy the video title with one click.</p></article>
+    <article><span class="tile">{{ ic('clock') }}</span><h3>Smart recent list</h3><p>Tap an item in your recent list to load that link again. Stored on your device only.</p></article>
+    <article><span class="tile">{{ ic('keyboard') }}</span><h3>Keyboard shortcuts</h3><p>Press <kbd>/</kbd> to focus the bar, <kbd>Enter</kbd> to download, <kbd>Esc</kbd> to cancel.</p></article>
+    <article><span class="tile">{{ ic('phone') }}</span><h3>Light, dark, installable</h3><p>Follows your system theme and installs to your home screen like an app.</p></article>
+  </div>
+</section>
+
+<section class="wrap sec" id="formats">
+  <h2>Pick the right format</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Contains</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>Video + audio (MP4)</td><td>Picture and sound</td><td>Watching offline, sharing your own clips</td></tr>
+      <tr><td>Video only (MP4)</td><td>Picture, no sound</td><td>Editing, b-roll, adding your own soundtrack</td></tr>
+      <tr><td>MP3 audio</td><td>Sound only, 128–320 kbps</td><td>Podcasts, talks, music you may keep</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="wrap sec" id="how">
+  <h2>Three steps</h2>
+  <ol class="steps">
+    <li><b>Paste</b><p>Copy the video address and paste it into the bar. A preview appears.</p></li>
+    <li><b>Choose</b><p>Select video with audio, video only or MP3, then set the quality.</p></li>
+    <li><b>Save</b><p>Press Download, wait for the bar to fill, then press Save file.</p></li>
+  </ol>
+</section>
+
+{% if platform %}
+<section class="wrap sec seo" id="guide">
+  <h2>How to use the {{ platform.name }} downloader</h2>
+  {% for t in platform.about %}<p>{{ t }}</p>{% endfor %}
+  <ol class="steps">{% for s in platform.steps %}<li><b>{{ s.t }}</b><p>{{ s.d }}</p></li>{% endfor %}</ol>
+</section>
+{% endif %}
+
+<section class="wrap sec" id="faq">
+  <h2>Questions people ask</h2>
+  {% for q, a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
+</section>
+
+<section class="wrap sec"><div class="cta">
+  <h2>Ready to save your first clip?</h2>
+  <a class="btn mint" href="#top">{{ ic('arrowup') }} Back to the downloader</a>
+</div></section>
+{% endblock %}
