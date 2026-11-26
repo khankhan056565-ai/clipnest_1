@@ -1,10 +1,13 @@
 {% extends "base.html" %}
+
 {% block head %}
+    {{ super() }}
     <script type="application/ld+json">{{ faq_ld|tojson }}</script>
     <meta name="google-site-verification" content="py6buwszZviYUK6J_Z5oBlpM3YQYYbd-KQRFnG5gvIo" />
 {% endblock %}
+
 {% block content %}
-<section class="hero"><div class="wrap">
+<section class="hero" id="top"><div class="wrap">
   <p class="eyebrow rise">{{ ic('bolt') }} Free &bull; No sign-up &bull; No watermark</p>
   <h1 class="rise">{{ h1 }}</h1>
   <p class="lead rise">{{ lead }}</p>
@@ -31,11 +34,11 @@
     <img id="thumb" alt="Video thumbnail" width="160" height="90">
     <div class="rbody">
       <b id="ptitle"></b><span id="pmeta"></span>
-      <p id="msg" role="status"></p>
+      <p id="msg" role="status" aria-live="polite"></p>
       <div class="rbtns">
-        <a class="btn mint" id="dl" hidden>{{ ic('check') }} Save file</a>
+        <a class="btn mint" id="dl" download hidden>{{ ic('check') }} Save file</a>
         <button type="button" class="btn line" id="cancel" hidden>{{ ic('x') }} Cancel</button>
-        <a class="btn line" id="thumbdl" target="_blank" rel="noopener noreferrer" hidden>{{ ic('image') }} Thumbnail</a>
+        <a class="btn line" id="thumbdl" target="_blank" rel="noopener noreferrer" download hidden>{{ ic('image') }} Thumbnail</a>
         <button type="button" class="btn line" id="copytitle">{{ ic('copy') }} Copy title</button>
         <button type="button" class="btn line" id="share">{{ ic('share') }} Share</button>
       </div>
@@ -45,7 +48,7 @@
 </div></section>
 
 <section class="wrap" id="recent" hidden>
-  <div class="rh"><h2>Recent on this device</h2><button class="btn line sm" id="clear">{{ ic('trash') }} Clear</button></div>
+  <div class="rh"><h2>Recent on this device</h2><button type="button" class="btn line sm" id="clear">{{ ic('trash') }} Clear</button></div>
   <ul class="hist" id="hist"></ul>
 </section>
 
@@ -56,10 +59,12 @@
   <div>{{ ic('phone') }}<b>Any device</b><span>Phone, tablet, desktop.</span></div>
 </section>
 
+{% if platforms %}
 <section class="wrap sec" id="platforms">
   <h2>Works with your favourite sites</h2>
   <div class="pgrid">{% for p in platforms %}<a class="pcard" href="/{{ p.slug }}"><span class="tile">{{ ic('video') }}</span><b>{{ p.name }}</b><span>{{ p.short }}</span></a>{% endfor %}</div>
 </section>
+{% endif %}
 
 <section class="wrap sec" id="features">
   <h2>Everything you need, nothing you don't</h2>
@@ -83,7 +88,7 @@
     <tbody>
       <tr><td>Video + audio (MP4)</td><td>Picture and sound</td><td>Watching offline, sharing your own clips</td></tr>
       <tr><td>Video only (MP4)</td><td>Picture, no sound</td><td>Editing, b-roll, adding your own soundtrack</td></tr>
-      <tr><td>MP3 audio</td><td>Sound only, 128–320 kbps</td><td>Podcasts, talks, music you may keep</td></tr>
+      <tr><td>Audio only (MP3 / M4A)</td><td>Sound only, 128–320 kbps</td><td>Podcasts, talks, music you may keep</td></tr>
     </tbody></table></div>
 </section>
 
@@ -91,7 +96,7 @@
   <h2>Three steps</h2>
   <ol class="steps">
     <li><b>Paste</b><p>Copy the video address and paste it into the bar. A preview appears.</p></li>
-    <li><b>Choose</b><p>Select video with audio, video only or MP3, then set the quality.</p></li>
+    <li><b>Choose</b><p>Select video with audio, video only or audio, then set the quality.</p></li>
     <li><b>Save</b><p>Press Download, wait for the bar to fill, then press Save file.</p></li>
   </ol>
 </section>
@@ -104,10 +109,12 @@
 </section>
 {% endif %}
 
+{% if faqs %}
 <section class="wrap sec" id="faq">
   <h2>Questions people ask</h2>
   {% for q, a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
 </section>
+{% endif %}
 
 <section class="wrap sec"><div class="cta">
   <h2>Ready to save your first clip?</h2>
