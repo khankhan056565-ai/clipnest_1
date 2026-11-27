@@ -17,6 +17,11 @@ const TMP = path.join(__dirname, "tmp");
 const TTL = 30 * 60 * 1000;
 const MAX_JOBS = +process.env.MAX_JOBS || 3;
 const MAX_SIZE = process.env.MAX_FILESIZE || "500M";
+// Google AdSense publisher ID (set ADSENSE_CLIENT="" to turn ads off)
+const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT !== undefined ? process.env.ADSENSE_CLIENT : "ca-pub-7186088763007031";
+const ADSENSE_TAG = ADSENSE_CLIENT
+  ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}"\n     crossorigin="anonymous"></script>\n`
+  : "";
 
 function findYtdlp() {
   if (process.env.YTDLP_PATH) return process.env.YTDLP_PATH;
@@ -107,6 +112,20 @@ const env = nunjucks.configure(path.join(__dirname, "views"), { autoescape: true
 env.addGlobal("ic", n => new nunjucks.runtime.SafeString(`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`));
 env.addFilter("tojson", v => new nunjucks.runtime.SafeString(JSON.stringify(v).replace(/</g, "\\u003c")));
 
+// inject the AdSense script into the <head> of every rendered page
+if (ADSENSE_TAG) app.use((req, res, next) => {
+  const render = res.render.bind(res);
+  res.render = (view, options, cb) => {
+    if (typeof options === "function") { cb = options; options = {}; }
+    render(view, options, (err, html) => {
+      if (err) return cb ? cb(err) : next(err);
+      html = html.replace("</head>", ADSENSE_TAG + "</head>");
+      return cb ? cb(null, html) : res.send(html);
+    });
+  };
+  next();
+});
+
 app.disable("x-powered-by");
 if (process.env.TRUST_PROXY) app.set("trust proxy", 1);
 app.use((req, res, next) => {
@@ -165,7 +184,7 @@ const FAQS = [
   ["Is it legal to download videos?", "Only download videos you own, that are licensed for reuse, or that you have permission to save. You are responsible for how you use the files."],
   ["How long are files kept?", "Files are deleted from the server 30 minutes after they are created."],
   ["Why does a download fail?", "The video may be private, region-locked or removed, or the site may be blocking the server. Try another link or try again later."],
-  ["Do you track me?", "No ads and no trackers. Your recent list is stored only in your own browser and you can clear it at any time."]
+  ["Do you track me?", "We do not require an account and we do not track your downloads. The site shows ads through Google AdSense, which may use cookies to serve and measure ads. Your recent list is stored only in your own browser and you can clear it at any time."]
 ];
 app.get("/", (req, res) => res.render("index.html", ctx(req, null, null, {
   h1: "Free online video downloader", faqs: FAQS, faq_ld: faqLd(FAQS),
@@ -191,7 +210,7 @@ for (const g of GUIDES) {
 
 const PAGES = {
   about: ["About", `About ${SITE}.`, `<p>${SITE} is a small, fast tool for saving videos and audio you have the right to keep, as MP4 or MP3, with no account and no watermark.</p><p>We do not host or index any content. You provide a link, we fetch the file for you, and it is deleted after 30 minutes.</p>`],
-  privacy: ["Privacy policy", `How ${SITE} handles your data.`, `<p>We do not require an account and we do not use advertising or tracking cookies.</p><p>Links you submit are used only to prepare your file. Files are deleted automatically after 30 minutes. Your recent-downloads list and theme choice are stored in your own browser (localStorage) and never sent to us.</p><p>Messages sent through the contact form are stored so we can reply to you.</p>`],
+  privacy: ["Privacy policy", `How ${SITE} handles your data.`, `<p>We do not require an account. We show ads through Google AdSense. Google and its partners may use cookies or similar technologies to serve and measure ads, including personalised ads based on your visits to this and other sites. You can manage ad personalisation in <a href="https://adssettings.google.com" rel="noopener">Google Ad Settings</a> or read more in the <a href="https://policies.google.com/technologies/ads" rel="noopener">Google advertising policies</a>.</p><p>Links you submit are used only to prepare your file. Files are deleted automatically after 30 minutes. Your recent-downloads list and theme choice are stored in your own browser (localStorage) and never sent to us.</p><p>Messages sent through the contact form are stored so we can reply to you.</p>`],
   terms: ["Terms of use", `Terms for using ${SITE}.`, `<p>Use this service only for content you own, that is licensed for reuse, or that you have permission to download. You are solely responsible for complying with copyright law and the terms of the sites you use.</p><p>The service is provided as is, without warranty. We may limit or block abusive use, and we will remove content on valid request.</p>`]
 };
 for (const [slug, [title, desc, body]] of Object.entries(PAGES))
@@ -219,6 +238,9 @@ app.get("/manifest.webmanifest", (req, res) => res.type("application/manifest+js
     { src: "/static/img/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
     { src: "/static/img/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }]
 }));
+app.get("/ads.txt", (req, res) => ADSENSE_CLIENT
+  ? res.type("text/plain").send(`google.com, ${ADSENSE_CLIENT.replace("ca-", "")}, DIRECT, f08c47fec0942fa0\n`)
+  : res.status(404).end());
 app.get("/robots.txt", (req, res) => res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /tmp/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 app.get("/sitemap.xml", (req, res) => {
   const list = [["", "1.0"], ...PLATFORMS.map(p => [p.slug, "0.9"]), ["guides", "0.7"], ...GUIDES.map(g => ["guides/" + g.slug, "0.6"]), ["about", "0.4"], ["contact", "0.4"], ["privacy", "0.3"], ["terms", "0.3"]];
